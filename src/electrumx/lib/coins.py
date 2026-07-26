@@ -3810,3 +3810,25 @@ class FerriteTestnet(Ferrite):
         'enode2.ferritecoin.org s t',
         'enode3.ferritecoin.org s t',
     ]
+
+
+class Krypton(Coin):
+    NAME = "Krypton"
+    SHORTNAME = "KYP"
+    NET = "mainnet"
+    # base58Prefixes[PUBKEY_ADDRESS] = 45 (0x2d) -> addresses start with 'K'
+    P2PKH_VERBYTE = bytes.fromhex("2d")
+    # SCRIPT_ADDRESS = 23 (0x17), SCRIPT_ADDRESS2 = 107 (0x6b)
+    P2SH_VERBYTES = (bytes.fromhex("17"), bytes.fromhex("6b"))
+    GENESIS_HASH = ('1dac3550cb926b7a44df033bf6bcac36'
+                    '60da63612376816f92c2de2c36d9edf6')
+    # Segwit is ALWAYS_ACTIVE on Krypton, but there is no MWEB, so the
+    # plain segwit deserializer applies (not DeserializerLitecoin).
+    DESERIALIZER = lib_tx.DeserializerSegWit
+    TX_COUNT = 447692
+    TX_COUNT_HEIGHT = 413097
+    TX_PER_BLOCK = 2
+    RPC_PORT = 8370
+    # Matches consensus.nMaxReorgDepth introduced in Krypton Core v1.6.
+    REORG_LIMIT = 200
+    PEERS = []

@@ -349,7 +349,11 @@ class Daemon:
             'minrelaytxfee': mempool_info['minrelaytxfee'],
             # Minimum fee rate increment for mempool limiting or replacement in BTC/kvB,
             # operator-configurable, static.
-            'incrementalrelayfee': mempool_info['incrementalrelayfee'],
+            # Krypton (base Litecoin) n'expose pas ce champ dans
+            # getmempoolinfo : on retombe sur minrelaytxfee, qui est
+            # la valeur que Bitcoin Core utilise aussi par defaut.
+            'incrementalrelayfee': mempool_info.get(
+                'incrementalrelayfee', mempool_info['minrelaytxfee']),
         }
 
     async def getrawtransaction(self, txid_hum: str, verbose=False):
