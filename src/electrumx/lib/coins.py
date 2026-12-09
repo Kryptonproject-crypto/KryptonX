@@ -97,6 +97,9 @@ class Coin:
     MEMPOOL_HISTOGRAM_REFRESH_SECS = 500
     # first bin size in vbytes. smaller bins mean more precision but also bandwidth:
     MEMPOOL_COMPACT_HISTOGRAM_BINSIZE = 30_000
+    # if True, the transactions left over after the last full bin (the lowest
+    # fee rates) are reported as a final bin instead of being dropped
+    MEMPOOL_HISTOGRAM_INCLUDE_TAIL = False
 
     # Peer discovery
     PEER_DEFAULT_PORTS = {'t': '50001', 's': '50002'}
@@ -3831,4 +3834,12 @@ class Krypton(Coin):
     RPC_PORT = 8370
     # Matches consensus.nMaxReorgDepth introduced in Krypton Core v1.6.
     REORG_LIMIT = 200
+    # Krypton mempools are small: with the default 30 kvB bins the fee
+    # histogram stays empty until 30 kvB of transactions are waiting, and
+    # wallets then report an empty mempool while transactions are pending.
+    # Use tiny bins (about one bin per fee rate), keep the low-fee tail and
+    # refresh every minute.
+    MEMPOOL_COMPACT_HISTOGRAM_BINSIZE = 100
+    MEMPOOL_HISTOGRAM_INCLUDE_TAIL = True
+    MEMPOOL_HISTOGRAM_REFRESH_SECS = 60
     PEERS = []
