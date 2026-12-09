@@ -195,6 +195,8 @@ class MemPool:
             histogram[fee_rate] += tx.size
 
         compact = self._compress_histogram(histogram, bin_size=bin_size)
+        if self.coin.MEMPOOL_HISTOGRAM_INCLUDE_TAIL:
+            compact = self._add_histogram_tail(histogram, compact)
         self.logger.info(f'compact fee histogram: {compact}. took {time.monotonic() - t0:.3f}s.')
         self.cached_compact_histogram = compact
 
@@ -235,6 +237,19 @@ class MemPool:
                 bin_size *= 1.1
             prev_fee_rate = fee_rate
         return compact
+
+    @classmethod
+    def _add_histogram_tail(
+            cls, histogram: Dict[float, int], compact: Sequence[Tuple[float, int]],
+    ) -> Sequence[Tuple[float, int]]:
+        '''Append the transactions that _compress_histogram left out (those
+        after the last full bin, i.e. the lowest fee rates) as a final bin.'''
+        if not histogram:
+            return compact
+        tail = sum(histogram.values()) - sum(size for _rate, size in compact)
+        if tail <= 0:
+            return compact
+        return list(compact) + [(min(histogram), tail)]
 
     def _accept_transactions(
             self,

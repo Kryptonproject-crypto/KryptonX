@@ -604,3 +604,18 @@ async def test_dropped_txs(caplog):
             await group.cancel_remaining()
 
     assert in_caplog(caplog, 'txs dropped')
+
+
+def test_histogram_tail_small_mempool():
+    # Krypton: a single small transaction must show in the histogram
+    histogram = {10.0: 141}
+    compact = MemPool._compress_histogram(histogram, bin_size=100)
+    assert MemPool._add_histogram_tail(histogram, compact) == [(10.0, 141)]
+    # transactions below the bin size are kept as a final bin
+    histogram = {10.0: 141, 1.0: 50}
+    compact = MemPool._compress_histogram(histogram, bin_size=100)
+    assert MemPool._add_histogram_tail(histogram, compact) == [(10.0, 141), (1.0, 50)]
+    # with the default 30 kvB bins nothing would be reported at all
+    assert MemPool._compress_histogram(histogram, bin_size=30_000) == []
+    assert MemPool._add_histogram_tail(histogram, []) == [(1.0, 191)]
+    assert MemPool._add_histogram_tail({}, []) == []
